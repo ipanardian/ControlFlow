@@ -118,7 +118,8 @@ You are mid-work on **feature A** in worktree A. A hotfix MR arrives.
    - Don't read worktree A's files for context
 
 5. Post review notes (only if user asks):
-   glab mr note <ID> --message "..."
+   - Short note: `glab mr note create <ID> -m "..."`
+   - Long or multiline note: write the note to a temp file and pipe it to stdin, for example `glab mr note create <ID> < /tmp/review-note.md`
 
 6. After review is done, choose:
    - Keep worktree B for follow-up

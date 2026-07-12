@@ -16,6 +16,7 @@ Create a GitHub PR from the current branch with reviewer-ready context.
 - Prefer the repository default branch as base when it can be determined. If unsure, ask the user for base branch.
 - If the user provides a project PR template, use it only when it is clearly present in the repository and relevant. Otherwise use the default lead-review template below.
 - Always remind the user in the preview to set the reviewer to their lead manually before confirming. Reviewer cannot be inferred from the local environment, so it stays empty by default unless the user explicitly provides a username.
+- For long or multiline PR bodies, prefer writing the body to a temporary Markdown file and passing it with `--body-file`. This is the native and most reliable `gh` path for large bodies in agent environments.
 
 ## Steps
 
@@ -146,12 +147,23 @@ Do not proceed unless the user clearly confirms.
 - Add `--label` only when the user requests it or project convention is known.
 - Add `--reviewer` from the answer to the lead-reviewer prompt. If the user says "skip" or "none", omit `--reviewer`. Always include a `Reminder:` line in the preview telling the user to double-check the reviewer is their lead.
 - Add `--assignee` by default using the current GitHub user detected via `gh api user`. Override only when the user explicitly requests a different username or asks to leave the PR unassigned.
-- Quote shell arguments safely. If body is long, prefer a temp file only if the CLI supports it in the current environment; otherwise pass the body safely as an argument.
+- Quote shell arguments safely.
+- For short single-line bodies, passing `--body "..."` directly is fine.
+- For long or multiline bodies, do not rely on fragile inline quoting. Instead, write the full body to a temp file and pass it with `--body-file <temp-file>`.
+- If using a project template file, it can reduce command length, but still prefer `--body-file` when the final rendered body is large or has complex markdown.
 
-Example command shape:
+Primary example command shape:
 
 ```bash
-gh pr create --head "feature/example" --base "main" --title "Add example flow" --body "<body>" --assignee "<current-user>"
+tmpfile="$(mktemp)"
+# Write the full PR body to "$tmpfile", then run:
+gh pr create --head "feature/example" --base "main" --title "Add example flow" --body-file "$tmpfile" --assignee "<current-user>"
+```
+
+Short-body example:
+
+```bash
+gh pr create --head "feature/example" --base "main" --title "Add example flow" --body "Short summary for a small PR" --assignee "<current-user>"
 ```
 
 ## Output After Creation
